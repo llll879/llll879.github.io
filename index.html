@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>BAZAR — encrypted obscurity</title>
+    <!-- Шрифт и иконки -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0b0b0e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 40px;
+            color: #e0e0e0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Депрессивный шумовой фон (как в коде Python) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc1IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wMjUiIC8+PC9zdmc+');
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Мрачные плавающие тени — DeepPurple/Red акценты как в приложении */
+        .glitch-glow {
+            position: fixed;
+            width: 80vw;
+            height: 60vh;
+            background: radial-gradient(circle at 30% 40%, rgba(99, 102, 241, 0.08) 0%, transparent 60%);
+            top: 0;
+            left: -10%;
+            filter: blur(100px);
+            animation: breath 12s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        .glitch-glow-2 {
+            position: fixed;
+            width: 70vw;
+            height: 50vh;
+            background: radial-gradient(circle at 70% 80%, rgba(220, 38, 38, 0.06) 0%, transparent 70%);
+            bottom: 0;
+            right: -5%;
+            filter: blur(90px);
+            animation: breath 15s ease-in-out infinite alternate-reverse;
+            z-index: 0;
+        }
+
+        /* Основная обёртка — более широкая и информативная */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Главная карточка — стекло с агрессивным затемнением */
+        .card {
+            background: rgba(12, 12, 16, 0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(75, 85, 99, 0.25);
+            border-radius: 48px;
+            padding: 48px 40px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(99, 102, 241, 0.05) inset;
+            animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Блоки с функциями — сетка */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin: 32px 0 16px;
+        }
+
+        .feature-item {
+            background: rgba(20, 20, 26, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(75, 85, 99, 0.2);
+            border-radius: 28px;
+            padding: 24px 20px;
+            transition: transform 0.2s, border-color 0.2s;
+            animation: fadeUp 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .feature-item:nth-child(1) { animation-delay: 0.1s; }
+        .feature-item:nth-child(2) { animation-delay: 0.2s; }
+        .feature-item:nth-child(3) { animation-delay: 0.3s; }
+        .feature-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .feature-item:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            color: #a78bfa;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            letter-spacing: -0.02em;
+        }
+
+        .feature-desc {
+            color: #9ca3af;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Логотип / иконка приложения */
+        .app-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 28px;
+            background: linear-gradient(145deg, #1f1f24, #111116);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(99, 102, 241, 0.2);
+            animation: floatIcon 6s ease-in-out infinite;
+            position: relative;
+        }
+
+        .app-icon i {
+            font-size: 48px;
+            color: #a78bfa;
+            filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.5));
+        }
+
+        /* Глитч-линии */
+        .app-icon::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 0%, rgba(167, 139, 250, 0.1) 50%, transparent 100%);
+            border-radius: 24px;
+            opacity: 0;
+            animation: glitchScan 4s linear infinite;
+        }
+
+        /* Заголовок */
+        .app-name {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-align: center;
+            color: #f0f0f0;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .app-name span {
+            color: #a78bfa;
+            text-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .tagline {
+            text-align: center;
+            font-weight: 400;
+            font-size: 16px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #9ca3af;
+            margin-bottom: 40px;
+            border-bottom: 1px dashed rgba(75, 85, 99, 0.4);
+            padding-bottom: 24px;
+        }
+
+        /* Дополнительное описание — мрачное и атмосферное */
+        .description {
+            text-align: center;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #a1a1aa;
+            margin-bottom: 48px;
+            font-weight: 350;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 24px 18px;
+            border-radius: 28px;
+            backdrop-filter: blur(5px);
+            border-left: 4px solid #a78bfa;
+        }
+
+        /* Блок с информацией о версии и размере */
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.8;
+        }
+
+        .meta-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            font-size: 20px;
+            color: #d1d5db;
+        }
+
+        /* Кнопка скачивания — с мрачным акцентом */
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(20, 20, 26, 0.9);
+            border: 1px solid #a78bfa;
+            color: #f3f4f6;
+            padding: 20px 28px;
+            border-radius: 60px;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-decoration: none;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.8), 0 0 20px rgba(167, 139, 250, 0.2);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+            margin-bottom: 28px;
+        }
+
+        .download-btn i {
+            font-size: 24px;
+            color: #a78bfa;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            background: rgba(30, 30, 40, 0.95);
+            border-color: #c084fc;
+            box-shadow: 0 15px 30px -5px #000000, 0 0 30px rgba(167, 139, 250, 0.4);
+            transform: scale(1.02);
+            color: white;
+        }
+
+        .download-btn:hover i {
+            transform: translateY(-3px);
+        }
+
+        /* Предупреждение / мрачная подпись */
+        .warning-note {
+            font-size: 14px;
+            color: #6b7280;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border-top: 1px solid rgba(75, 85, 99, 0.2);
+            padding-top: 24px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .warning-note i {
+            color: #a78bfa;
+            font-size: 14px;
+        }
+
+        /* Техническая информация — ещё больше деталей */
+        .tech-stack {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .tech-stack span i {
+            margin-right: 6px;
+            color: #8b5cf6;
+        }
+
+        /* Анимации */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatIcon {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes breath {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        @keyframes glitchScan {
+            0% { opacity: 0; top: -10%; }
+            10% { opacity: 0.4; }
+            20% { opacity: 0; }
+            30% { opacity: 0.2; }
+            40% { opacity: 0; }
+            100% { opacity: 0; top: 110%; }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .card { padding: 32px 20px; border-radius: 36px; }
+            .app-name { font-size: 48px; }
+            .meta-info { gap: 20px; }
+            .download-btn { font-size: 18px; padding: 16px 18px; }
+            .feature-title { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="glitch-glow"></div>
+    <div class="glitch-glow-2"></div>
+
+    <div class="wrapper">
+        <!-- Основная карточка -->
+        <div class="card">
+            <!-- Иконка приложения -->
+            <div class="app-icon">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+
+            <!-- Название BAZAR с акцентом -->
+            <h1 class="app-name">BA<span>ZAR</span></h1>
+            <div class="tagline">// encrypted obscurity</div>
+
+            <!-- Расширенное описание, созвучное коду -->
+            <div class="description">
+                Тени говорят громче слов.<br>
+                Приватный мессенджер на KivyMD + Python.<br>
+                Локальное шифрование, AI-бот (Groq), полный контроль над данными.
+            </div>
+
+            <!-- Сетка фич (стало больше) -->
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-shield-hal"></i></div>
+                    <div class="feature-title">End-to-End</div>
+                    <div class="feature-desc">Локальное хранение сообщений, никакой слежки. Ваш BZ ID только у вас.</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <div class="feature-title">BAZAR Bot</div>
+                    <div class="feature-desc">Встроенный ИИ‑ассистент на Groq (Llama 3). Всегда готов ответить.</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-user-secret"></i></div>
+                    <div class="feature-title">Анонимность</div>
+                    <div class="feature-desc">Никаких номеров телефона. Только BZ ID или @username.</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="feature-title">Тёмный UI</div>
+                    <div class="feature-desc">Глубокий фиолетовый + неон. Стеклянные карточки, плавные анимации.</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-image"></i></div>
+                    <div class="feature-title">Медиа</div>
+                    <div class="feature-desc">Отправка фото, галерея, смена аватаров (иконки или свои снимки).</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <div class="feature-title">Группы и каналы</div>
+                    <div class="feature-desc">Создавайте приватные группы или публичные каналы за пару кликов.</div>
+                </div>
+            </div>
+
+            <!-- Версия и размер (можно менять под свой APK) -->
+            <div class="meta-info">
+                <div class="meta-item">
+                    <span class="meta-label">версия</span>
+                    <span class="meta-value">2.0.1</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">размер</span>
+                    <span class="meta-value">~28 MB</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Android</span>
+                    <span class="meta-value">8.0+</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Python</span>
+                    <span class="meta-value">3.10+</span>
+                </div>
+            </div>
+
+            <!-- КНОПКА СКАЧИВАНИЯ APK -->
+            <!-- ЗАМЕНИТЕ 'bazar-messenger.apk' на точное имя вашего файла -->
+            <a href="bazar-messenger.apk" class="download-btn" download>
+                <i class="fas fa-download"></i> Скачать .APK
+                <i class="fas fa-skull" style="font-size: 16px; opacity: 0.6;"></i>
+            </a>
+
+            <!-- Дополнительная техническая инфа -->
+            <div class="tech-stack">
+                <span><i class="fab fa-python"></i> KivyMD</span>
+                <span><i class="fas fa-cloud"></i> PythonAnywhere</span>
+                <span><i class="fas fa-brain"></i> Groq API</span>
+                <span><i class="fas fa-database"></i> Локальное хранилище</span>
+            </div>
+
+            <!-- Предупреждение / атмосфера -->
+            <div class="warning-note">
+                <i class="fas fa-shield-virus"></i> 
+                все данные остаются на устройстве • поддержка внутри приложения
+                <i class="fas fa-eye-slash"></i>
+            </div>
+        </div>
+        <!-- Дополнительный блок с контактами/поддержкой (ещё больше контента) -->
+        <div style="display: flex; justify-content: center; gap: 30px; margin-top: 10px; opacity: 0.7; font-size: 14px; color: #6b7280;">
+            <span><i class="far fa-envelope"></i> support@bazar.app (внутри чата)</span>
+            <span><i class="fab fa-telegram"></i> @bazar_dev</span>
+            <span><i class="fab fa-github"></i> bazar-messenger</span>
+        </div>
+    </div>
+
+    <!-- Инструкция: файл APK должен лежать рядом с index.html -->
+</body>
+</html>
